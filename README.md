@@ -1,5 +1,7 @@
 # Seamtrace
 
+[Try Seamtrace · 在线体验](https://loaff123.github.io/seamtrace/)
+
 A 20° rectangle between 170°E and 170°W can span 340° on a flat map. Paste a local GeoJSON polygon, check which way its edges should go, then cut it at 180° and trace every new boundary.
 
 ## Try the offline Fiji replay

@@ -1,0 +1,11 @@
+{
+  "node": "v24.22.3",
+  "platform": "linux",
+  "malformed": 21,
+  "altered": 6,
+  "combCuts": 600,
+  "batchMs": 133.59280900000002,
+  "vertices": 2800,
+  "stressMs": 63.09277,
+  "peakRSSMiB": 52.3359375
+}

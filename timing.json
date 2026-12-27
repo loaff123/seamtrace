@@ -1,0 +1,21 @@
+{
+  "gdal": "GDAL 3.10.3, released 2025/04/01",
+  "shapely": "2.1.2",
+  "geos": "3.13.1",
+  "batch_ms": {
+    "ringwise": 1.748,
+    "gdalDefault": 90.009,
+    "gdal90": 107.201,
+    "gdal179": 184.329,
+    "gdalPacific": 128.724,
+    "seamtrace": 75.767
+  },
+  "max_comparable_delta": {
+    "ringwise": 3.0805038216927363e-13,
+    "gdalDefault": 4.9471537977296915e-15,
+    "gdal90": 1.7841284005726264e-14,
+    "gdal179": 1.825681218404087e-13,
+    "gdalPacific": 1.825681218404087e-13,
+    "seamtrace": 5.2670307441542614e-11
+  }
+}

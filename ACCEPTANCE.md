@@ -1,0 +1,6 @@
+# Acceptance gates
+
+- Recover the original Natural Earth Fiji pieces after an explicitly reconstructed join and replay the 170° RFC rectangle. One command offline. Retain source ring and edge references for every output edge or pair it to a new seam.
+- Handle both winding orders, multiple crossings, concavity, holes on both sides, holes opening into notches, multipart geometries and seam vertices. Reject ambiguous longitudes, self-intersections, unsupported contacts and collapsed geometry. Check round-trip JSON and at least ten malformed cases or deliberately altered results.
+- Independently compare at least 400 valid inputs with GEOS for components, holes, orientation, validity and planar symmetric difference ≤ 1e-8 square degrees. Compare a simple ring clipper and GDAL on ≥120 identical cases. Include counterexamples and disclose failures. On one CPU thread process ≥500 cuts in 10 s and 384 MiB RSS. Record a near-limit case.
+- Test interactive local and deployed subpaths, responsive views, bilingual navigation, keyboard, touch, downloads, error states and accessibility. Review licensing, privacy, history, limits and fresh archive rebuild before requesting publication. Verify live version and recovery separately.

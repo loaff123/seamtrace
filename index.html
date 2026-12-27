@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seamtrace</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="icon" href="data:," />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap line">
+        <div class="row">
+          <svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+            <circle cx="21" cy="21" r="20" fill="#113943" />
+            <path
+              d="M18 5A34 34 0 0 0 18 37M24 5A34 34 0 0 1 24 37M5 21H15M27 21H37"
+              stroke="#68ebe0"
+              fill="none"
+              stroke-width="2"
+            />
+            <path d="M21 5V37" stroke="#ffb477" stroke-width="3" stroke-dasharray="4 2" />
+          </svg>
+          <h1>Seamtrace</h1>
+          <div class="tag" data-z="跨 180° 经线几何检查">Antimeridian inspector</div>
+        </div>
+        <button id="lang">简体中文</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <label for="example" data-z="示例">Field case</label>
+          <select id="example">
+            <option value="comb">Inlets</option>
+            <option value="fiji">Fiji</option>
+            <option value="box">Box</option>
+            <option value="local">Local</option>
+            <option value="invalid">Invalid</option>
+            <option value="custom" disabled>Custom</option>
+          </select>
+        </div>
+        <p id="caption"></p>
+      </div>
+      <div class="grid">
+        <section class="workspace">
+          <div class="line toolbar">
+            <div role="status" id="status"></div>
+            <div class="row">
+              <button id="json" data-z="报告 JSON ↓">Report ↓</button
+              ><button id="geojson" class="solid">GeoJSON ↓</button>
+            </div>
+          </div>
+          <div id="result" hidden>
+            <div class="chart">
+              <div class="line">
+                <h2 id="title"></h2>
+                <div class="row" id="views">
+                  <button id="split" data-z="分片">Cut</button
+                  ><button id="whole" data-z="连续">Unwrapped</button
+                  ><button id="world" data-z="原始">Raw</button>
+                </div>
+              </div>
+              <div id="canvas" aria-hidden="true"></div>
+              <div id="legend"></div>
+            </div>
+            <div class="stats card">
+              <div><small data-z="输入顶点">Input vertices</small><b id="vertices"></b></div>
+              <div><small data-z="切口对">Seam pairs</small><b id="pairs"></b></div>
+              <div><small data-z="保留孔洞">Holes kept</small><b id="holes"></b></div>
+              <div><small data-z="面积变化 (度²)">Area Δ (deg²)</small><b id="delta"></b></div>
+            </div>
+            <div class="card" id="inspect">
+              <div class="line">
+                <h2 data-z="追踪切口">Trace a seam</h2>
+                <div class="row">
+                  <button id="prev" aria-label="Previous">←</button
+                  ><span><b id="cursor"></b> / <span id="total"></span></span
+                  ><button id="next" aria-label="Next">→</button>
+                </div>
+              </div>
+              <div id="range" aria-live="polite"></div>
+              <div id="edges"></div>
+              <p
+                class="hint"
+                data-z="编号从 0 开始，依次表示原多边形、环和边。分片视图中两条橙色闭合边方向相反。"
+              >
+                Source labels use zero-based polygon / ring / edge indices. In Cut view the orange
+                closures run in opposite directions.
+              </p>
+            </div>
+            <div class="card" id="inventory">
+              <h2 data-z="输出清单">Output pieces</h2>
+              <div id="pieces"></div>
+              <p id="area" class="hint"></p>
+            </div>
+          </div>
+        </section>
+        <section class="editor card">
+          <div class="line">
+            <h2><label for="input" data-z="输入几何">Geometry</label></h2>
+            <button id="reset" data-z="重置">Reset</button>
+          </div>
+          <textarea
+            spellcheck="false"
+            autocapitalize="off"
+            autocomplete="off"
+            id="input"
+            rows="13"
+            aria-describedby="help"
+          ></textarea>
+          <div
+            class="hint"
+            id="help"
+            data-z="只粘贴二维 Polygon 或 MultiPolygon 几何。坐标为经度和纬度，环须闭合。"
+          >
+            Paste a 2D Polygon or MultiPolygon geometry only. Use longitude, latitude pairs and closed
+            rings.
+          </div>
+          <button id="solve" class="solid" data-z="切分并检查">Cut &amp; inspect</button>
+          <div id="error" role="alert" hidden></div>
+          <div class="caution">
+            <h3 data-z="先确认边的方向">Check the intended path</h3>
+            <p
+              data-z="每条边沿经度较短方向直线连接。只适用于展开后宽度小于 180° 的局部多边形。大范围或极区几何可能被误读。"
+            >
+              Each segment follows the shorter longitude direction. Use only local polygons under 180°
+              wide when unwrapped. Broad or polar regions can be misread.
+            </p>
+          </div>
+          <details>
+            <summary data-z="精度、限制与隐私">Precision, limits &amp; privacy</summary>
+            <p
+              data-z="经度 ±180°，纬度严格在两极之间，最多 12 位小数，3,000 个非闭合顶点。环不可接触。拒绝自交、整数网格上重合的切点和不明确的接触。"
+            >
+              Longitude ±180°, latitude strictly between poles, up to 12 decimals and 3,000 vertices
+              excluding closing copies. Rings must be disjoint. Self-crossings, coincident rounded cuts
+              and ambiguous contacts are rejected.
+            </p>
+            <p data-z="面积仅用于经纬度平面核对。网页本地计算。报告会保留输入几何，分享前请核查坐标。">
+              Areas check planar coordinates only. Processing stays in this browser. Reports include the
+              original geometry. Review coordinates before sharing.
+            </p>
+          </details>
+        </section>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span data-z="斐济海岸线来自 Natural Earth，比例尺 1:110m。"
+        >Fiji geometry from Natural Earth at 1:110m.</span
+      >
+      <a href="./NOTICE.md" data-z="资料与方法">Source notes</a> · <a href="./LICENSE">MIT</a>
+    </footer>
+  </body>
+</html>
